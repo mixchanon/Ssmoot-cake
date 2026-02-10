@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<title>Ssmooth Cake Bakery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+body{margin:0;font-family:'Segoe UI',sans-serif;background:#fff0f6;transition:.35s}
+.dark{background:#1f1f1f;color:white}
+
+header{
+ background:linear-gradient(45deg,#ff8fb1,#ff5e95);
+ padding:15px 30px;color:white;
+ display:flex;justify-content:space-between;align-items:center
+}
+
+nav button{
+ margin-left:8px;border:none;padding:8px 14px;
+ border-radius:12px;background:white;color:#ff4f87;
+ cursor:pointer;font-weight:bold
+}
+
+section{display:none;padding:40px;animation:fade .4s ease}
+.active{display:block}
+
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+
+/* PROMO BANNER */
+.banner{height:260px;border-radius:20px;overflow:hidden;margin-bottom:25px}
+.banner img{width:100%;height:260px;object-fit:cover;transition:.6s}
+
+.products{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px
+}
+
+.card{background:white;padding:15px;border-radius:20px;
+ box-shadow:0 8px 18px rgba(0,0,0,.08);text-align:center;transition:.3s}
+.dark .card{background:#333}
+.card:hover{transform:translateY(-6px) scale(1.02)}
+.card img{width:100%;border-radius:15px}
+
+button.buy{background:#ff6fa0;color:white;border:none;
+ padding:8px 15px;border-radius:10px;cursor:pointer}
+
+input{width:100%;padding:10px;margin:10px 0;border-radius:10px;border:1px solid #ddd}
+
+.cartBox{position:fixed;right:20px;bottom:20px;background:white;
+ padding:15px;border-radius:15px;width:260px;box-shadow:0 0 10px rgba(0,0,0,.15)}
+.dark .cartBox{background:#2b2b2b}
+
+.payModal{position:fixed;top:0;left:0;right:0;bottom:0;
+ background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+
+.payBox{background:white;padding:25px;border-radius:20px;text-align:center}
+.dark .payBox{background:#333}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🍰 Ssmooth Cake</h2>
+<nav>
+<button onclick="show('home')">หน้าแรก</button>
+<button onclick="show('product')">สินค้า</button>
+<button onclick="show('register')">สมัครสมาชิก</button>
+<button onclick="show('login')">เข้าสู่ระบบ</button>
+<button onclick="show('track')">ติดตามสินค้า</button>
+<button onclick="toggleDark()">🌙 Dark</button>
+<button onclick="payNow()">💳 PromptPay</button>
+</nav>
+</header>
+
+<section id="home" class="active">
+
+<div class="banner">
+<img id="promoImg">
+</div>
+
+<h1>Ssmooth Cake</h1>
+<p>โปรโมชั่นพิเศษ เค้กลดราคาทุกสัปดาห์ 🎉</p>
+
+<h2>🔥 สินค้ายอดฮิต</h2>
+<div class="products" id="popularProducts"></div>
+
+</section>
+
+<section id="register">
+<h2>สมัครสมาชิก</h2>
+<input placeholder="ชื่อ">
+<input placeholder="อีเมล">
+<input placeholder="รหัสผ่าน" type="password">
+<input placeholder="ยืนยันรหัสผ่าน" type="password">
+<button class="buy" onclick="alert('สมัครสำเร็จ (Demo)')">สมัครสมาชิก</button>
+</section>
+
+<section id="login">
+<div style="display:flex;flex-wrap:wrap;gap:30px;align-items:center">
+<img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a" style="width:420px;border-radius:20px">
+<div style="flex:1;min-width:260px">
+<h2>เข้าสู่ระบบ</h2>
+<input placeholder="อีเมล">
+<input type="password" placeholder="รหัสผ่าน">
+<button class="buy" onclick="alert('เข้าสู่ระบบสำเร็จ (Demo)')">เข้าสู่ระบบ</button>
+<p style="margin-top:10px">
+<a href="#">สมัครสมาชิก</a> | <a href="#">ลืมรหัสผ่าน?</a>
+</p>
+</div>
+</div>
+</section>
+
+<section id="product">
+<h2>สินค้า</h2>
+<div class="products" id="productList"></div>
+</section>
+
+<section id="track">
+<h2>ติดตามสถานะสินค้า</h2>
+<input placeholder="กรอกเลขคำสั่งซื้อ">
+<button class="buy" onclick="checkTrack()">ตรวจสอบ</button>
+</section>
+
+<div class="cartBox">
+<h3>🛒 ตะกร้า</h3>
+<div id="cartItems"></div>
+<b id="total"></b>
+<button class="buy" onclick="payNow()">จ่ายเงิน</button>
+</div>
+
+<div class="payModal" id="payModal">
+<div class="payBox">
+<h2>PromptPay Payment</h2>
+<p>สแกน QR เพื่อชำระเงินจริง</p>
+<img id="qr" width="220">
+<p id="payStatus">รอการโอนเงิน...</p>
+<button class="buy" onclick="simulatePaid()">ฉันโอนแล้ว</button>
+<br><br>
+<button onclick="closePay()">ปิด</button>
+</div>
+</div>
+
+<script>
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function toggleDark(){document.body.classList.toggle('dark')}
+
+/* PROMO SLIDE */
+let promo=[
+'https://images.unsplash.com/photo-1509440159596-0249088772ff',
+'https://images.unsplash.com/photo-1486427944299-d1955d23e34d',
+'https://images.unsplash.com/photo-1555507036-ab1f4038808a'
+];
+let pi=0;
+setInterval(()=>{pi=(pi+1)%promo.length;document.getElementById('promoImg').src=promo[pi]},3000);
+document.getElementById('promoImg').src=promo[0];
+
+let products=[
+{n:'Strawberry Cake',p:120,img:'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e'},
+{n:'Chocolate Cake',p:140,img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587'},
+{n:'Croissant',p:60,img:'https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e'}
+];
+
+let cart=[];
+
+function renderProducts(){
+ let html='';
+ products.forEach(p=>{
+ html+=`<div class='card'>
+ <img src='${p.img}'>
+ <h3>${p.n}</h3>
+ <p>${p.p} บาท</p>
+ <button class='buy' onclick="add('${p.n}',${p.p})">เพิ่ม</button>
+ </div>`;
+ });
+ document.getElementById('productList').innerHTML=html;
+}
+
+function add(n,p){cart.push({n,p});showCart()}
+
+function showCart(){
+ let html='',total=0;
+ cart.forEach(i=>{html+=`${i.n} ${i.p}฿<br>`;total+=i.p});
+ document.getElementById('cartItems').innerHTML=html;
+ document.getElementById('total').innerHTML='รวม '+total+' บาท';
+}
+
+function payNow(){
+ let total=cart.reduce((s,i)=>s+i.p,0)||1;
+ document.getElementById('qr').src=`https://promptpay.io/0812345678/${total}`;
+ document.getElementById('payStatus').innerText='รอการโอนเงิน...';
+ document.getElementById('payModal').style.display='flex';
+}
+
+/* DEMO AUTO PAYMENT CONFIRM */
+function simulatePaid(){
+ let orderId='SC'+Date.now().toString().slice(-6);
+ window.lastOrderId=orderId;
+ document.getElementById('payStatus').innerText=
+ '✔ ชำระเงินสำเร็จ | เลขติดตาม: '+orderId;
+}
+
+function closePay(){document.getElementById('payModal').style.display='none'}
+
+renderProducts();
+renderPopular();
+
+function renderPopular(){
+ let html='';
+ products.slice(0,2).forEach(p=>{
+ html+=`<div class='card'>
+ <img src='${p.img}'>
+ <h3>${p.n}</h3>
+ <p>${p.p} บาท</p>
+ <button class='buy' onclick="add('${p.n}',${p.p})">เพิ่ม</button>
+ </div>`;
+ });
+ document.getElementById('popularProducts').innerHTML=html;
+}
+
+function checkTrack(){
+ let v=document.querySelector('#track input').value;
+ if(v===window.lastOrderId)
+ alert('สถานะ: ชำระเงินแล้ว | เตรียมจัดส่ง');
+ else alert('ไม่พบเลขคำสั่งซื้อ');
+}
+</script>
+
+</body>
+</html>
